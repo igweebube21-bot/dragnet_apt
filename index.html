@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dragnet CBT Test Simulator | Built by Igwe Ebube Great</title>
+<style>
+  :root {
+    --primary: #0f3d5e;
+    --accent: #1d70b8;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  header {
+    background: var(--primary); color: white; padding: 10px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15); z-index: 600;
+  }
+  .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.5px; }
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .candidate-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    padding: 6px 14px; border-radius: 6px; font-size: 0.92rem; color: #f8fafc;
+  }
+  .timer-box {
+    background: #08263c; padding: 8px 18px; border-radius: 6px;
+    font-size: 1.2rem; font-weight: bold; font-family: monospace; color: #38bdf8;
+  }
+  .timer-box.warning { color: #f87171; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.6; } }
+
+  .center-card {
+    max-width: 680px; margin: 28px auto; background: var(--card);
+    padding: 28px 32px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    overflow-y: auto;
+  }
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.95rem; }
+  select, input[type="number"], input[type="text"] {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.98rem;
+  }
+  .preset-badge {
+    display: inline-block; background: #dbeafe; color: #1e40af; padding: 5px 12px;
+    border-radius: 4px; font-size: 0.85rem; font-weight: 600; margin-top: 6px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .checkbox-row { display: flex; align-items: center; gap: 10px; background: #e0f2fe; padding: 10px 12px; border-radius: 6px; }
+  .btn {
+    background: var(--accent); color: white; border: none; padding: 11px 20px;
+    border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { background: #155a96; }
+  .btn-secondary { background: #64748b; }
+  .btn-danger { background: #dc2626; }
+
+  .stage-bar { display: flex; gap: 8px; }
+  .stage-pill {
+    padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+    background: #cbd5e1; color: #334155;
+  }
+  .stage-pill.active { background: #0f3d5e; color: white; }
+  .stage-pill.done { background: #16a34a; color: white; }
+
+  #exam-screen { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .sub-bar {
+    background: #e2e8f0; padding: 8px 24px; display: flex; justify-content: space-between;
+    align-items: center; border-bottom: 1px solid var(--border); font-size: 0.95rem;
+  }
+  .split-container { display: flex; flex: 1; overflow: hidden; }
+  .left-75-pane {
+    width: 75%; display: flex; flex-direction: column;
+    border-right: 2px solid #94a3b8; overflow: hidden;
+  }
+  .top-visual-pane {
+    flex: 0.52; padding: 14px 24px; overflow-y: auto; background: #ffffff;
+    border-bottom: 2px solid #94a3b8; display: flex; flex-direction: column; align-items: center;
+  }
+  .top-visual-pane img { max-width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; }
+  .bottom-question-pane {
+    flex: 0.48; padding: 16px 24px 75px; overflow-y: auto; background: #f8fafc;
+  }
+  .right-25-pane {
+    width: 25%; background: #e2e8f0; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 16px 12px;
+  }
+  .right-zone-hint {
+    color: #64748b; font-size: 0.85rem; text-align: center; margin-top: 12px; line-height: 1.5;
+  }
+
+  .q-title { font-size: 1.06rem; font-weight: 600; margin-bottom: 14px; line-height: 1.45; }
+  .option-item {
+    display: flex; align-items: center; gap: 12px; background: white;
+    border: 1px solid var(--border); padding: 10px 14px; border-radius: 6px;
+    margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+  }
+  .option-item:hover { border-color: var(--accent); background: #eff6ff; }
+  .option-item.selected { border-color: var(--accent); background: #dbeafe; font-weight: 600; }
+
+  .data-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95rem; }
+  .data-table th, .data-table td { border: 1px solid #94a3b8; padding: 8px 12px; text-align: center; }
+  .data-table th { background: #0f3d5e; color: white; }
+  .table-caption { font-weight: 700; margin-top: 10px; color: #0f3d5e; align-self: flex-start; }
+
+  footer {
+    background: #ffffff; border-top: 1px solid var(--border); padding: 12px 195px 12px 24px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 600;
+  }
+  .q-grid { display: flex; gap: 5px; flex-wrap: wrap; max-width: 55%; }
+  .q-dot {
+    width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 0.8rem; cursor: pointer;
+  }
+  .q-dot.answered { background: #1d70b8; color: white; border-color: #1d70b8; }
+  .q-dot.current { outline: 2px solid #0f3d5e; font-weight: bold; }
+
+  #creator-badge {
+    position: fixed; bottom: 68px; left: 20px; background: #0f3d5e; color: #f8fafc;
+    padding: 7px 14px; border-radius: 6px; font-size: 0.86rem; font-weight: 600;
+    letter-spacing: 0.3px; box-shadow: 0 3px 10px rgba(0,0,0,0.2); z-index: 550;
+    border-left: 4px solid #38bdf8;
+  }
+
+  /* Slide-Up / Slide-Down Drawer Calculator inside Right 25% Zone */
+  #calc-drawer {
+    display: none;
+    position: fixed;
+    bottom: 61px;
+    right: 1.5%;
+    width: 22%;
+    min-width: 225px;
+    max-width: 270px;
+    background: #1e293b;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.28);
+    z-index: 580;
+    transform: translateY(68%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  #calc-drawer.open {
+    transform: translateY(0);
+    cursor: default;
+  }
+  #calc-handle {
+    height: 34px;
+    background: #0f3d5e;
+    color: #ffffff;
+    padding: 0 14px;
+    border-radius: 10px 10px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    border-top: 2px solid #38bdf8;
+  }
+  #calc-handle:hover { background: #164e78; }
+  #calc-body { padding: 10px 12px 12px; }
+  #calc-display {
+    width: 100%; height: 40px; background: #0f172a; color: #38bdf8; border: none;
+    text-align: right; padding: 6px 10px; font-size: 1.3rem; font-family: monospace;
+    border-radius: 6px; margin-bottom: 8px; overflow: hidden;
+  }
+  .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .calc-keys button {
+    padding: 10px 0; font-size: 1.02rem; font-weight: bold; border: none; border-radius: 5px;
+    background: #334155; color: white; cursor: pointer;
+  }
+  .calc-keys button:hover { background: #475569; }
+  .calc-keys button.op { background: #0284c7; font-size: 1.12rem; }
+  .calc-keys button.eq { background: #16a34a; grid-column: span 2; font-size: 1.12rem; }
+  .calc-keys button.clr { background: #dc2626; }
+
+  #review-screen { display: none; max-width: 900px; margin: 24px auto; background: white; padding: 30px; border-radius: 10px; overflow-y: auto; flex: 1; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 24px; }
+  .stat-box { background: #f1f5f9; padding: 14px; border-radius: 8px; text-align: center; border: 1px solid #cbd5e1; }
+  .review-card { border: 1px solid var(--border); padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+  .correct-badge { color: #16a34a; font-weight: bold; }
+  .wrong-badge { color: #dc2626; font-weight: bold; }
+
+  .section-review-header {
+    background: #0f3d5e; color: white; padding: 10px 16px; border-radius: 6px;
+    margin: 26px 0 14px; font-size: 1.1rem; font-weight: 700; display: flex; justify-content: space-between;
+  }
+  .review-visual-box {
+    margin: 12px 0; padding: 10px; background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 6px; text-align: center;
+  }
+  .review-visual-box img { max-width: 100%; max-height: 360px; border-radius: 4px; }
+  .sol-visual-box {
+    margin-top: 10px; padding: 10px; background: #eff6ff; border: 1px solid #93c5fd;
+    border-radius: 6px; text-align: center;
+  }
+  .sol-visual-box img { max-width: 100%; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">DRAGNET CBT APTITUDE SIMULATOR</div>
+  <div class="header-right">
+    <div class="candidate-pill" id="header-candidate">Candidate: Guest Participant</div>
+    <div class="timer-box" id="timer">20:00</div>
+  </div>
+</header>
+
+<div id="setup-screen" class="center-card">
+  <h2>Configure Dragnet Practice Test</h2>
+  <div style="color:#475569; font-size:0.95rem; margin-bottom:14px;">Loaded Questions: <strong id="bank-count">0</strong></div>
+
+  <div class="form-group">
+    <label>Participant / Candidate Name (Displays at Top-Right)</label>
+    <input type="text" id="candidate-input" placeholder="Enter participant full name..." oninput="updateCandidateName()">
+  </div>
+
+  <div class="form-group">
+    <label>Select Exam Mode</label>
+    <select id="category-select" onchange="applyDragnetPreset()">
+      <option value="FULL_MOCK">Full Dragnet Mock (Section-by-Section with Window Breaks)</option>
+      <option value="Verbal">Single Section: Verbal Reasoning Only (20 Mins)</option>
+      <option value="Numerical">Single Section: Numerical Reasoning Only (20 Mins)</option>
+      <option value="Abstract">Single Section: Abstract Reasoning Only (10-12 Mins)</option>
+    </select>
+    <div class="preset-badge" id="preset-info">Stage 1: Verbal (20m) &rarr; Break &rarr; Stage 2: Numerical (20m) &rarr; Break &rarr; Stage 3: Abstract (10-12m)</div>
+  </div>
+
+  <div id="full-mock-settings" class="grid-2" style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:16px;">
+    <div>
+      <label>Abstract Questions (12 or 15)</label>
+      <input type="number" id="abs-count" value="15" min="5" max="30">
+    </div>
+    <div>
+      <label>Abstract Time Limit (10 or 12 Mins)</label>
+      <input type="number" id="abs-mins" value="12" min="5" max="30">
+    </div>
+  </div>
+
+  <div id="single-settings" class="grid-2" style="display:none; margin-bottom:16px;">
+    <div>
+      <label>Number of Questions</label>
+      <input type="number" id="num-questions" value="20" min="1" max="100">
+    </div>
+    <div>
+      <label>Time Limit (Minutes)</label>
+      <input type="number" id="time-limit" value="20" min="1" max="120">
+    </div>
+  </div>
+
+  <div class="form-group checkbox-row">
+    <input type="checkbox" id="remix-toggle" checked style="width:20px; height:20px;">
+    <label for="remix-toggle" style="margin:0; cursor:pointer;">Enable Smart Remix Mode (Twists numbers, recalculates answers &amp; shuffles options)</label>
+  </div>
+  <button class="btn" style="width:100%;" onclick="initExam()">Start Assessment</button>
+</div>
+
+<div id="break-screen" class="center-card" style="display:none; text-align:center;">
+  <h2 id="break-title" style="color:#0f3d5e;">Section Completed!</h2>
+  <p id="break-desc" style="font-size:1.05rem; color:#334155; line-height:1.6; margin:16px 0 24px;"></p>
+  <div style="background:#fef3c7; border:1px solid #f59e0b; padding:12px; border-radius:6px; margin-bottom:24px; font-size:0.92rem; color:#92400e;">
+    Your previous section is locked. Take a quick breather, then click below when ready for the next timed window.
+  </div>
+  <button class="btn" style="width:100%; font-size:1.1rem;" id="next-stage-btn" onclick="launchCurrentStage()">Start Next Section</button>
+</div>
+
+<div id="exam-screen">
+  <div class="sub-bar">
+    <div class="stage-bar" id="stage-pills"></div>
+    <span>Question <strong id="q-counter">1 of 20</strong></span>
+    <span id="remix-indicator" style="color:#0284c7; font-weight:600;">Remix Active</span>
+  </div>
+  <div class="split-container">
+    <div class="left-75-pane">
+      <div class="top-visual-pane" id="visual-pane"></div>
+      <div class="bottom-question-pane">
+        <div class="q-title" id="question-text"></div>
+        <div id="options-container"></div>
+      </div>
+    </div>
+    <div class="right-25-pane">
+      <div class="right-zone-hint" id="right-hint">Dragnet CBT Workspace<br>Tap Calculator below during Numerical tests</div>
+    </div>
+  </div>
+
+  <footer>
+    <button class="btn btn-secondary" onclick="prevQuestion()">Previous</button>
+    <div class="q-grid" id="q-grid"></div>
+    <div>
+      <button class="btn" onclick="nextQuestion()">Next</button>
+      <button class="btn btn-danger" id="submit-stage-btn" onclick="completeCurrentStage()" style="margin-left:8px;">Finish Section</button>
+    </div>
+  </footer>
+</div>
+
+<div id="review-screen">
+  <h2>Final Dragnet Performance Report</h2>
+  <p style="font-size:1.05rem; color:#334155;">Candidate: <strong id="report-candidate">Guest Participant</strong></p>
+  <h3 id="score-banner"></h3>
+  <div class="summary-grid" id="category-breakdown"></div>
+  <button class="btn" onclick="location.reload()" style="margin-bottom:20px;">Start New Practice Session</button>
+  <div id="review-list"></div>
+</div>
+
+<div id="creator-badge">Built by Igwe Ebube Great</div>
+
+<div id="calc-drawer">
+  <div id="calc-handle" onclick="toggleCalcDrawer(event)">
+    <span>Calculator</span>
+    <span id="calc-arrow">&#9650;</span>
+  </div>
+  <div id="calc-body">
+    <input type="text" id="calc-display" readonly value="0">
+    <div class="calc-keys">
+      <button class="clr" onclick="calcClear()">C</button>
+      <button onclick="calcBack()">DEL</button>
+      <button class="op" onclick="calcPercent()">%</button>
+      <button class="op" onclick="calcOp('/')">&divide;</button>
+      <button onclick="calcDigit('7')">7</button>
+      <button onclick="calcDigit('8')">8</button>
+      <button onclick="calcDigit('9')">9</button>
+      <button class="op" onclick="calcOp('*')">&times;</button>
+      <button onclick="calcDigit('4')">4</button>
+      <button onclick="calcDigit('5')">5</button>
+      <button onclick="calcDigit('6')">6</button>
+      <button class="op" onclick="calcOp('-')">&minus;</button>
+      <button onclick="calcDigit('1')">1</button>
+      <button onclick="calcDigit('2')">2</button>
+      <button onclick="calcDigit('3')">3</button>
+      <button class="op" onclick="calcOp('+')">+</button>
+      <button onclick="calcDigit('0')">0</button>
+      <button onclick="calcDecimal()">.</button>
+      <button class="eq" onclick="calcEquals()">=</button>
+    </div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+function updateCandidateName() {
+  var val = document.getElementById("candidate-input").value.trim();
+  var name = val.length > 0 ? val : "Guest Participant";
+  document.getElementById("header-candidate").textContent = "Candidate: " + name;
+  document.getElementById("report-candidate").textContent = name;
+}
+
+function applyDragnetPreset() {
+  var mode = document.getElementById("category-select").value;
+  var fullBox = document.getElementById("full-mock-settings");
+  var singleBox = document.getElementById("single-settings");
+  var qInput = document.getElementById("num-questions");
+  var tInput = document.getElementById("time-limit");
+  var badge = document.getElementById("preset-info");
+
+  if (mode === "FULL_MOCK") {
+    fullBox.style.display = "grid";
+    singleBox.style.display = "none";
+    badge.textContent = "Stage 1: Verbal (20m) -> Break -> Stage 2: Numerical (20m) -> Break -> Stage 3: Abstract (10-12m)";
+    document.getElementById("timer").textContent = "20:00";
+  } else {
+    fullBox.style.display = "none";
+    singleBox.style.display = "grid";
+    if (mode === "Verbal") { qInput.value = 20; tInput.value = 20; badge.textContent = "Verbal Reasoning: 20 Questions in 20 Minutes"; }
+    else if (mode === "Numerical") { qInput.value = 20; tInput.value = 20; badge.textContent = "Numerical Reasoning: 20 Questions in 20 Minutes"; }
+    else if (mode === "Abstract") { qInput.value = 15; tInput.value = 12; badge.textContent = "Abstract Reasoning: 15 Questions in 12 Minutes"; }
+    document.getElementById("timer").textContent = String(tInput.value).padStart(2, "0") + ":00";
+  }
+}
+
+function buildHtmlTable(headers, rows) {
+  var tbl = document.createElement("table");
+  tbl.className = "data-table";
+  var thead = tbl.createTHead();
+  var hRow = thead.insertRow();
+  headers.forEach(function(h) { var th = document.createElement("th"); th.textContent = h; hRow.appendChild(th); });
+  var tbody = tbl.createTBody();
+  rows.forEach(function(r) {
+    var tr = tbody.insertRow();
+    r.forEach(function(cell, i) {
+      var td = tr.insertCell();
+      if (i === 0) { var b = document.createElement("strong"); b.textContent = cell; td.appendChild(b); }
+      else { td.textContent = cell; }
+    });
+  });
+  return tbl.outerHTML;
+}
+
+function generateDynamicTemplates() {
+  var templates = [];
+
+  // Template 1: Quarterly Income & Annual % Growth (Table)
+  var companies = ["Zwex Ltd", "Quew plc", "Ploche Inc"];
+  var targetCo = companies[Math.floor(Math.random() * companies.length)];
+  var qData = {}, pct2007 = {};
+  companies.forEach(function(c) {
+    qData[c] = [+(8 + Math.random() * 10).toFixed(1), +(9 + Math.random() * 9).toFixed(1), +(11 + Math.random() * 7).toFixed(1), +(10 + Math.random() * 7).toFixed(1)];
+    pct2007[c] = +(-1.5 + Math.random() * 4.5).toFixed(1);
+  });
+  var sum2006 = qData[targetCo].reduce(function(a, b) { return a + b; }, 0) * 100000;
+  var val2007 = Math.round((sum2006 * (1 + pct2007[targetCo] / 100)) / 10000) * 10000;
+  var cap1 = "<div class='table-caption'>2006 Global Income (£100,000s)</div>";
+  var cap2 = "<div class='table-caption'>Global income (% annual change on year before)</div>";
+  var htmlPloche = cap1 + buildHtmlTable(["Company", "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4"], companies.map(function(c) { return [c].concat(qData[c]); })) +
+    cap2 + buildHtmlTable(["Company", "2007", "2008", "2009", "2010"], companies.map(function(c) { return [c, pct2007[c], 0.8, 1.4, 1.9]; }));
+  templates.push({
+    id: "dyn_ploche_" + Math.random().toString(36).slice(2, 6), category: "Numerical", html: htmlPloche,
+    question: "What was the global income for " + targetCo + " in 2007 (to the nearest £10,000)?",
+    options: ["£" + (val2007 + 120000).toLocaleString(), "£" + val2007.toLocaleString(), "£" + (val2007 - 80000).toLocaleString(), "£" + Math.round(sum2006).toLocaleString(), "£" + (val2007 + 250000).toLocaleString()],
+    answer: 1, explanation: "2006 Total = £" + sum2006.toLocaleString() + ". Applying " + pct2007[targetCo] + "% change gives £" + val2007.toLocaleString() + "."
+  });
+
+  // Template 2: Institutional vs Private Sales Difference (Table)
+  var inst = [17500, 21000, 23000, 29000, 24000].map(function(v) { return v + (Math.floor(Math.random() * 7) - 3) * 500; });
+  var priv = [2500, 2250, 1600, 1750, 2450].map(function(v) { return v + (Math.floor(Math.random() * 5) - 2) * 150; });
+  var labels = ["Fund P", "Fund F", "Fund G", "Bond U", "Bond S"];
+  var instTotal = inst.reduce(function(a, b) { return a + b; }, 0);
+  var privTotal = priv.reduce(function(a, b) { return a + b; }, 0);
+  var diff = instTotal - privTotal;
+  var htmlDeus = "<div class='table-caption'>Deus Bank — New Sales Breakdown ($)</div>" +
+    buildHtmlTable(["Asset", "Institutional Sales ($)", "Private Client Sales ($)"], labels.map(function(l, i) { return [l, "$" + inst[i].toLocaleString(), "$" + priv[i].toLocaleString()]; }));
+  templates.push({
+    id: "dyn_deus_" + Math.random().toString(36).slice(2, 6), category: "Numerical", html: htmlDeus,
+    question: "How much did Deus Bank income from new institutional investors differ from that of new private clients?",
+    options: ["$" + (diff - 12500).toLocaleString(), "$" + (diff + 3000).toLocaleString(), "$" + (diff + 5550).toLocaleString(), "$" + diff.toLocaleString(), "$" + instTotal.toLocaleString()],
+    answer: 3, explanation: "Institutional Total ($" + instTotal.toLocaleString() + ") - Private Total ($" + privTotal.toLocaleString() + ") = $" + diff.toLocaleString() + "."
+  });
+
+  // Template 3: Currency Exchange & Import Tariff Calculation
+  var usdUnits = (Math.floor(Math.random() * 15) + 12) * 1000;
+  var rate = (Math.floor(Math.random() * 15) + 148) * 10; // e.g., 1520 NGN/USD
+  var tariffPct = [5, 7.5, 10, 12.5][Math.floor(Math.random() * 4)];
+  var totalNgn = Math.round(usdUnits * rate * (1 + tariffPct / 100));
+  var htmlFx = "<div class='table-caption'>Foreign Exchange & Import Duty Schedule</div>" +
+    buildHtmlTable(["Shipment Batch", "Invoice Value (USD)", "FX Rate (₦/$)", "Import Tariff"], [["Batch A", "$" + usdUnits.toLocaleString(), "₦" + rate.toLocaleString(), tariffPct + "%"], ["Batch B", "$18,500", "₦" + (rate + 15).toLocaleString(), "10%"]]);
+  templates.push({
+    id: "dyn_fx_" + Math.random().toString(36).slice(2, 6), category: "Numerical", html: htmlFx,
+    question: "What is the total landed cost in Naira (₦) for Batch A including the import tariff?",
+    options: ["₦" + totalNgn.toLocaleString(), "₦" + (usdUnits * rate).toLocaleString(), "₦" + (totalNgn + 450000).toLocaleString(), "₦" + (totalNgn - 320000).toLocaleString(), "₦" + Math.round(totalNgn * 1.05).toLocaleString()],
+    answer: 0, explanation: "Base = $" + usdUnits.toLocaleString() + " × ₦" + rate.toLocaleString() + " = ₦" + (usdUnits * rate).toLocaleString() + ". Adding " + tariffPct + "% tariff gives ₦" + totalNgn.toLocaleString() + "."
+  });
+
+  // Template 4: Ratios & Departmental Headcount
+  var eng = (Math.floor(Math.random() * 8) + 12) * 5;
+  var ops = (Math.floor(Math.random() * 10) + 16) * 5;
+  var fin = (Math.floor(Math.random() * 6) + 6) * 5;
+  var totalStaff = eng + ops + fin;
+  var engPct = +((eng / totalStaff) * 100).toFixed(1);
+  var htmlStaff = "<div class='table-caption'>Regional Workforce Distribution</div>" +
+    buildHtmlTable(["Department", "Full-Time Staff", "Avg. Annual Bonus ($)"], [["Engineering", eng, "$4,200"], ["Operations", ops, "$3,100"], ["Finance & Risk", fin, "$3,800"]]);
+  templates.push({
+    id: "dyn_staff_" + Math.random().toString(36).slice(2, 6), category: "Numerical", html: htmlStaff,
+    question: "What percentage of the total regional workforce is employed in Engineering (to 1 decimal place)?",
+    options: [engPct + "%", +(engPct + 4.2).toFixed(1) + "%", +(engPct - 3.5).toFixed(1) + "%", +((ops / totalStaff) * 100).toFixed(1) + "%", +(engPct + 7.1).toFixed(1) + "%"],
+    answer: 0, explanation: "Total Staff = " + eng + " + " + ops + " + " + fin + " = " + totalStaff + ". Engineering share = (" + eng + " / " + totalStaff + ") × 100 = " + engPct + "%."
+  });
+
+  // Template 5: Profit Margin & Operating Cost Breakdown
+  var rev = (Math.floor(Math.random() * 20) + 40) * 10000;
+  var cogsPct = [52, 55, 58, 60][Math.floor(Math.random() * 4)];
+  var opex = (Math.floor(Math.random() * 6) + 8) * 10000;
+  var netProfit = Math.round(rev * (1 - cogsPct / 100) - opex);
+  var htmlMargin = "<div class='table-caption'>Q3 Divisional Income Statement (£)</div>" +
+    buildHtmlTable(["Metric", "Division Alpha", "Division Beta"], [["Gross Revenue", "£" + rev.toLocaleString(), "£520,000"], ["Cost of Goods Sold (%)", cogsPct + "%", "54%"], ["Fixed Operating Expenses", "£" + opex.toLocaleString(), "£95,000"]]);
+  templates.push({
+    id: "dyn_margin_" + Math.random().toString(36).slice(2, 6), category: "Numerical", html: htmlMargin,
+    question: "What was Division Alpha's net profit in Q3 after deducting Cost of Goods Sold and Fixed Operating Expenses?",
+    options: ["£" + (netProfit - 25000).toLocaleString(), "£" + netProfit.toLocaleString(), "£" + (netProfit + 30000).toLocaleString(), "£" + Math.round(rev * (1 - cogsPct / 100)).toLocaleString(), "£" + (netProfit + 15000).toLocaleString()],
+    answer: 1, explanation: "Gross Profit = £" + rev.toLocaleString() + " × " + (100 - cogsPct) + "% = £" + Math.round(rev * (1 - cogsPct / 100)).toLocaleString() + ". Subtracting £" + opex.toLocaleString() + " gives £" + netProfit.toLocaleString() + "."
+  });
+
+  // Template 6: Market Share & Unit Volume
+  var totalMkt = (Math.floor(Math.random() * 15) + 20) * 10000;
+  var shareA = [18, 22, 24, 28][Math.floor(Math.random() * 4)];
+  var shareB = [15, 19, 21, 25][Math.floor(Math.random() * 4)];
+  var unitDiff = Math.round(totalMkt * (Math.abs(shareA - shareB) / 100));
+  var htmlMkt = "<div class='table-caption'>Telecoms Subscriber Market (Total Market: " + totalMkt.toLocaleString() + " Users)</div>" +
+    buildHtmlTable(["Operator", "Market Share (%)", "ARPU ($/Month)"], [["Telco A", shareA + "%", "$6.50"], ["Telco B", shareB + "%", "$7.10"], ["Others", (100 - shareA - shareB) + "%", "$5.80"]]);
+  templates.push({
+    id: "dyn_mkt_" + Math.random().toString(36).slice(2, 6), category: "Numerical", html: htmlMkt,
+    question: "By how many subscribers does Telco A differ from Telco B?",
+    options: [unitDiff.toLocaleString(), (unitDiff + 6000).toLocaleString(), (unitDiff - 4500).toLocaleString(), Math.round(totalMkt * (shareA / 100)).toLocaleString(), (unitDiff + 11000).toLocaleString()],
+    answer: 0, explanation: "Share difference = |" + shareA + "% - " + shareB + "%| = " + Math.abs(shareA - shareB) + "% of " + totalMkt.toLocaleString() + " = " + unitDiff.toLocaleString() + " subscribers."
+  });
+
+  return templates;
+}
+
+var allQuestions = new Array(); var stages = new Array(); var currentStageIdx = 0; var activeQuiz = new Array(); var userAnswers = new Array(); var completedHistory = new Array(); var currentIndex = 0;
+var timerInterval = null; var endTimestamp = 0; var stageActive = false;
+
+window.onload = function() {
+  applyDragnetPreset();
+  var dynamic = generateDynamicTemplates();
+  var pdfList = (typeof PDF_QUESTIONS !== "undefined") ? PDF_QUESTIONS : new Array();
+  allQuestions = dynamic.concat(pdfList);
+  document.getElementById("bank-count").textContent = allQuestions.length + " (" + pdfList.length + " from PDF + " + dynamic.length + " Dynamic Remix Templates)";
+};
+
+function remixTextQuestion(qObj) {
+  if (qObj.category === "Abstract") return JSON.parse(JSON.stringify(qObj));
+  var clone = JSON.parse(JSON.stringify(qObj));
+  if (clone.category === "Numerical" && !clone.image && !clone.html) {
+    var factor = +(0.8 + Math.random() * 0.6).toFixed(2);
+    var numRegex = /(\d[\d,]*(\.\d+)?)/g;
+    if (numRegex.test(clone.question) && clone.options.every(function(o) { return numRegex.test(o); })) {
+      clone.question = clone.question.replace(numRegex, function(m) { return Math.round(parseFloat(m.replace(/,/g, "")) * factor).toLocaleString(); });
+      clone.options = clone.options.map(function(opt) { return opt.replace(numRegex, function(m) { return Math.round(parseFloat(m.replace(/,/g, "")) * factor).toLocaleString(); }); });
+    }
+  }
+  if (clone.category !== "Abstract" && clone.options.length > 0) {
+    var correctText = clone.options[clone.answer];
+    for (var i = clone.options.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = clone.options[i]; clone.options[i] = clone.options[j]; clone.options[j] = temp;
+    }
+    clone.answer = clone.options.indexOf(correctText);
+    var newLet = ["A", "B", "C", "D", "E", "F"][clone.answer];
+    if (clone.explanation && newLet) {
+      clone.explanation = clone.explanation.replace(/correct answer is\s*\(?[A-F]\)?/gi, "correct answer is (" + newLet + ")");
+    }
+  }
+  // Guarantee zero duplicate options after remix
+  var seenOpts = {};
+  for (var k = 0; k < clone.options.length; k++) {
+    var txt = clone.options[k];
+    if (seenOpts[txt] && k !== clone.answer) {
+      clone.options[k] = txt.replace(/(\d+)/, function(m) { return String(parseInt(m, 10) + 12); });
+    }
+    seenOpts[clone.options[k]] = true;
+  }
+  return clone;
+}
+
+function shuffleArray(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var temp = arr[i]; arr[i] = arr[j]; arr[j] = temp;
+  }
+  return arr;
+}
+
+function initExam() {
+  updateCandidateName();
+  var mode = document.getElementById("category-select").value;
+  completedHistory = new Array(); currentStageIdx = 0;
+  if (mode === "FULL_MOCK") {
+    var absCount = parseInt(document.getElementById("abs-count").value, 10) || 15;
+    var absMins = parseInt(document.getElementById("abs-mins").value, 10) || 12;
+    stages = [
+      { category: "Verbal", count: 20, mins: 20, label: "1. Verbal Reasoning" },
+      { category: "Numerical", count: 20, mins: 20, label: "2. Numerical Reasoning" },
+      { category: "Abstract", count: absCount, mins: absMins, label: "3. Abstract Reasoning" }
+    ];
+  } else {
+    var count = parseInt(document.getElementById("num-questions").value, 10);
+    var mins = parseInt(document.getElementById("time-limit").value, 10);
+    stages = [{ category: mode, count: count, mins: mins, label: mode + " Reasoning" }];
+  }
+  document.getElementById("setup-screen").style.display = "none";
+  launchCurrentStage();
+}
+
+function launchCurrentStage() {
+  var stage = stages[currentStageIdx];
+  var remix = document.getElementById("remix-toggle").checked;
+  var dynamic = generateDynamicTemplates();
+  var pdfList = (typeof PDF_QUESTIONS !== "undefined") ? PDF_QUESTIONS : new Array();
+  var pool = dynamic.concat(pdfList).filter(function(q) { return q.category === stage.category; });
+  var units = [];
+  var usedIdx = {};
+  for (var u = 0; u < pool.length; u++) {
+    if (usedIdx[u]) continue;
+    var grp = pool[u].prereqGroup;
+    if (grp) {
+      var bundle = [];
+      for (var v = u; v < pool.length; v++) {
+        if (pool[v].prereqGroup === grp) { bundle.push(pool[v]); usedIdx[v] = true; }
+      }
+      units.push(bundle);
+    } else {
+      units.push([pool[u]]);
+      usedIdx[u] = true;
+    }
+  }
+  var seenMap = {};
+  try { seenMap = JSON.parse(localStorage.getItem("dragnet_seen_qs") || "{}"); } catch (e) {}
+
+  var unseenUnits = new Array();
+  var seenUnits = new Array();
+  for (var u2 = 0; u2 < units.length; u2++) {
+    var isSeen = units[u2].some(function(item) { return seenMap[item.id]; });
+    if (isSeen) seenUnits.push(units[u2]);
+    else unseenUnits.push(units[u2]);
+  }
+
+  shuffleArray(unseenUnits);
+  shuffleArray(seenUnits);
+
+  // Applies to Verbal, Numerical, and Abstract: guarantees >=70% unseen questions every session
+  if (unseenUnits.length < Math.ceil(stage.count * 0.7)) {
+    pool.forEach(function(item) { delete seenMap[item.id]; });
+    unseenUnits = shuffleArray(units.slice());
+    seenUnits = new Array();
+  }
+
+  var prioritized = unseenUnits.concat(seenUnits);
+  var selected = new Array();
+  for (var w = 0; w < prioritized.length; w++) {
+    if (selected.length + prioritized[w].length <= stage.count) {
+      selected = selected.concat(prioritized[w]);
+    }
+    if (selected.length >= stage.count) break;
+  }
+
+  // Save selected questions across Verbal, Numerical, and Abstract so next session serves fresh ones
+  selected.forEach(function(item) { seenMap[item.id] = true; });
+  try { localStorage.setItem("dragnet_seen_qs", JSON.stringify(seenMap)); } catch (e) {}
+  activeQuiz = selected.map(function(q) { return remix ? remixTextQuestion(q) : q; });
+  userAnswers = new Array(activeQuiz.length).fill(null);
+  currentIndex = 0;
+
+  document.getElementById("break-screen").style.display = "none";
+  document.getElementById("exam-screen").style.display = "flex";
+  document.getElementById("remix-indicator").style.display = remix ? "inline" : "none";
+
+  var pillsBox = document.getElementById("stage-pills"); pillsBox.innerHTML = "";
+  stages.forEach(function(s, idx) {
+    var span = document.createElement("span");
+    span.className = "stage-pill" + (idx === currentStageIdx ? " active" : (idx < currentStageIdx ? " done" : ""));
+    span.textContent = s.label;
+    pillsBox.appendChild(span);
+  });
+
+  var isLastStage = currentStageIdx === stages.length - 1;
+  document.getElementById("submit-stage-btn").textContent = isLastStage ? "Submit Final Test" : "Finish Section ->";
+  buildGrid(); renderQuestion(); startWallClockTimer(stage.mins * 60);
+}
+
+function startWallClockTimer(totalSeconds) {
+  clearInterval(timerInterval);
+  var box = document.getElementById("timer");
+  box.classList.remove("warning");
+  endTimestamp = Date.now() + (totalSeconds * 1000);
+  stageActive = true;
+  tickTimer();
+  timerInterval = setInterval(tickTimer, 250);
+}
+
+function tickTimer() {
+  if (!stageActive) return;
+  var remaining = Math.max(0, Math.ceil((endTimestamp - Date.now()) / 1000));
+  var m = Math.floor(remaining / 60).toString().padStart(2, "0");
+  var s = (remaining % 60).toString().padStart(2, "0");
+  var box = document.getElementById("timer");
+  box.textContent = m + ":" + s;
+  if (remaining < 60) box.classList.add("warning");
+  if (remaining <= 0) {
+    stageActive = false;
+    clearInterval(timerInterval);
+    completeCurrentStage();
+  }
+}
+
+document.addEventListener("visibilitychange", function() {
+  if (stageActive) tickTimer();
+});
+
+function buildGrid() {
+  var grid = document.getElementById("q-grid"); grid.innerHTML = "";
+  activeQuiz.forEach(function(_, idx) {
+    var dot = document.createElement("div"); dot.className = "q-dot"; dot.textContent = idx + 1;
+    dot.onclick = function() { currentIndex = idx; renderQuestion(); };
+    grid.appendChild(dot);
+  });
+}
+
+function renderQuestion() {
+  var q = activeQuiz[currentIndex];
+  document.getElementById("q-counter").textContent = (currentIndex + 1) + " of " + activeQuiz.length;
+  document.getElementById("question-text").textContent = "Q" + (currentIndex + 1) + ". " + q.question;
+
+  var drawer = document.getElementById("calc-drawer");
+  if (q.category === "Numerical") {
+    drawer.style.display = "block";
+  } else {
+    drawer.style.display = "none";
+    drawer.classList.remove("open");
+    document.getElementById("calc-arrow").innerHTML = "&#9650;";
+  }
+
+  var visualPane = document.getElementById("visual-pane"); visualPane.innerHTML = ""; visualPane.scrollTop = 0; var bPane = document.querySelector(".bottom-question-pane"); if (bPane) bPane.scrollTop = 0;
+  if (q.html) { visualPane.innerHTML = q.html; }
+  else if (q.image) { var img = document.createElement("img"); img.src = q.image; img.alt = "Question Diagram"; visualPane.appendChild(img); }
+  else { var p = document.createElement("p"); p.style.color = "#64748b"; p.style.marginTop = "40px"; p.textContent = "No diagram or passage attached to this question."; visualPane.appendChild(p); }
+
+  var optBox = document.getElementById("options-container"); optBox.innerHTML = "";
+  var letters = ["A", "B", "C", "D", "E", "F"];
+  q.options.forEach(function(opt, idx) {
+    var div = document.createElement("div");
+    div.className = "option-item" + (userAnswers[currentIndex] === idx ? " selected" : "");
+    var strong = document.createElement("strong"); strong.textContent = "(" + letters[idx] + ") ";
+    var span = document.createElement("span"); span.textContent = opt;
+    div.appendChild(strong); div.appendChild(span);
+    div.onclick = function() { userAnswers[currentIndex] = idx; renderQuestion(); };
+    optBox.appendChild(div);
+  });
+
+  document.querySelectorAll(".q-dot").forEach(function(dot, idx) {
+    dot.classList.toggle("current", idx === currentIndex);
+    dot.classList.toggle("answered", userAnswers[idx] !== null);
+  });
+}
+
+function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+function nextQuestion() { if (currentIndex < activeQuiz.length - 1) { currentIndex++; renderQuestion(); } }
+
+function completeCurrentStage() {
+  stageActive = false;
+  clearInterval(timerInterval);
+  document.getElementById("calc-drawer").style.display = "none";
+  activeQuiz.forEach(function(q, idx) { completedHistory.push({ q: q, chosen: userAnswers[idx] }); });
+
+  if (currentStageIdx < stages.length - 1) {
+    var finishedStage = stages[currentStageIdx]; currentStageIdx++; var nextStage = stages[currentStageIdx];
+    document.getElementById("exam-screen").style.display = "none";
+    document.getElementById("break-screen").style.display = "block";
+    document.getElementById("timer").textContent = String(nextStage.mins).padStart(2, "0") + ":00";
+    document.getElementById("timer").classList.remove("warning");
+    document.getElementById("break-title").textContent = finishedStage.category + " Section Complete!";
+    document.getElementById("break-desc").textContent = "Up Next: " + nextStage.category + " Reasoning (" + nextStage.count + " questions in " + nextStage.mins + " minutes).";
+    document.getElementById("next-stage-btn").textContent = "Start " + nextStage.category + " Section (" + nextStage.mins + " Mins) ->";
+  } else { showFinalReport(); }
+}
+
+function showFinalReport() {
+  document.getElementById("exam-screen").style.display = "none";
+  document.getElementById("break-screen").style.display = "none";
+  document.getElementById("calc-drawer").style.display = "none";
+  document.getElementById("review-screen").style.display = "block";
+
+  var totalScore = 0;
+  var catStats = { Verbal: new Array(0, 0), Numerical: new Array(0, 0), Abstract: new Array(0, 0) };
+  var grouped = { Verbal: new Array(), Numerical: new Array(), Abstract: new Array() };
+
+  completedHistory.forEach(function(item, idx) {
+    var q = item.q;
+    var isCorrect = item.chosen === q.answer;
+    if (isCorrect) totalScore++;
+    if (catStats[q.category]) {
+      catStats[q.category][1]++;
+      if (isCorrect) catStats[q.category][0]++;
+      grouped[q.category].push({ item: item, globalNum: idx + 1 });
+    }
+  });
+
+  var breakdownBox = document.getElementById("category-breakdown");
+  breakdownBox.innerHTML = "";
+  ["Verbal", "Numerical", "Abstract"].forEach(function(cat) {
+    var correct = catStats[cat][0];
+    var total = catStats[cat][1];
+    if (total > 0) {
+      var box = document.createElement("div");
+      box.className = "stat-box";
+      var strong = document.createElement("strong");
+      strong.textContent = cat + " Reasoning";
+      box.appendChild(strong);
+      box.appendChild(document.createElement("br"));
+      box.appendChild(document.createTextNode(correct + " / " + total + " (" + Math.round((correct / total) * 100) + "%)"));
+      breakdownBox.appendChild(box);
+    }
+  });
+
+  var list = document.getElementById("review-list");
+  list.innerHTML = "";
+  var letters = ["A", "B", "C", "D", "E", "F"];
+
+  ["Verbal", "Numerical", "Abstract"].forEach(function(cat) {
+    if (grouped[cat].length === 0) return;
+
+    var secHeader = document.createElement("div");
+    secHeader.className = "section-review-header";
+    secHeader.textContent = cat + " Reasoning — Corrections & Explanations (" + catStats[cat][0] + "/" + catStats[cat][1] + ")";
+    list.appendChild(secHeader);
+
+    grouped[cat].forEach(function(entry, secIdx) {
+      var q = entry.item.q;
+      var chosen = entry.item.chosen;
+      var isCorrect = chosen === q.answer;
+
+      var card = document.createElement("div");
+      card.className = "review-card";
+      card.style.borderLeft = isCorrect ? "5px solid #16a34a" : "5px solid #dc2626";
+
+      var titleDiv = document.createElement("div");
+      var bTitle = document.createElement("strong");
+      bTitle.textContent = cat + " Q" + (secIdx + 1) + ": ";
+      titleDiv.appendChild(bTitle);
+      titleDiv.appendChild(document.createTextNode(q.question));
+      card.appendChild(titleDiv);
+
+      // Show the Question's Image, Table, or Passage so the correction makes full visual sense
+      if (q.html || q.image) {
+        var visBox = document.createElement("div");
+        visBox.className = "review-visual-box";
+        if (q.html) {
+          visBox.innerHTML = q.html;
+        } else if (q.image) {
+          var img = document.createElement("img");
+          img.src = q.image;
+          img.alt = "Question Visual";
+          visBox.appendChild(img);
+        }
+        card.appendChild(visBox);
+      }
+
+      var ansDiv = document.createElement("div");
+      ansDiv.style.marginTop = "8px";
+      var userSpan = document.createElement("span");
+      userSpan.className = isCorrect ? "correct-badge" : "wrong-badge";
+      var userLabel = chosen !== null ? "(" + letters[chosen] + ") " + q.options[chosen] : "Unanswered";
+      userSpan.textContent = userLabel;
+
+      var corrSpan = document.createElement("span");
+      corrSpan.className = "correct-badge";
+      corrSpan.textContent = "(" + letters[q.answer] + ") " + q.options[q.answer];
+
+      ansDiv.append("Your Answer: ", userSpan, "  |  Correct Answer: ", corrSpan);
+      card.appendChild(ansDiv);
+
+      // Show Visual Solution Diagram (for Abstract) + Text Explanation
+      if (q.solutionImage) {
+        var solBox = document.createElement("div");
+        solBox.className = "sol-visual-box";
+        var solLabel = document.createElement("div");
+        solLabel.style.fontWeight = "700";
+        solLabel.style.color = "#1e40af";
+        solLabel.style.marginBottom = "6px";
+        solLabel.textContent = "Visual Pattern Breakdown:";
+        var solImg = document.createElement("img");
+        solImg.src = q.solutionImage;
+        solImg.alt = "Visual Pattern Solution";
+        solBox.appendChild(solLabel);
+        solBox.appendChild(solImg);
+        card.appendChild(solBox);
+      }
+
+      if (q.explanation) {
+        var expDiv = document.createElement("div");
+        expDiv.style.marginTop = "10px";
+        expDiv.style.fontSize = "0.92rem";
+        expDiv.style.color = "#334155";
+        expDiv.style.background = "#f8fafc";
+        expDiv.style.padding = "10px";
+        expDiv.style.borderRadius = "6px";
+        expDiv.textContent = "Explanation: " + q.explanation;
+        card.appendChild(expDiv);
+      }
+
+      list.appendChild(card);
+    });
+  });
+
+  var pct = Math.round((totalScore / completedHistory.length) * 100);
+  document.getElementById("score-banner").textContent = "Overall Score: " + totalScore + " / " + completedHistory.length + " (" + pct + "%)";
+}
+
+function toggleCalcDrawer(e) {
+  if (e) e.stopPropagation();
+  var drawer = document.getElementById("calc-drawer");
+  var arrow = document.getElementById("calc-arrow");
+  var isOpen = drawer.classList.toggle("open");
+  arrow.innerHTML = isOpen ? "&#9660;" : "&#9650;";
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  var drawer = document.getElementById("calc-drawer");
+  if (drawer) {
+    drawer.addEventListener("click", function(e) {
+      if (!drawer.classList.contains("open")) {
+        e.stopPropagation();
+        drawer.classList.add("open");
+        document.getElementById("calc-arrow").innerHTML = "&#9660;";
+      }
+    });
+  }
+});
+
+var calcCurrent = "0";
+var calcPrev = null;
+var calcOperator = null;
+var calcJustEvaluated = false;
+var calcWaitingForOperand = false;
+
+function formatCalcDisplay(valStr) {
+  if (valStr === "Error") return "Error";
+  var num = Number(valStr);
+  if (isNaN(num)) return valStr;
+  if (valStr.indexOf(".") !== -1 && !calcJustEvaluated && !calcWaitingForOperand) {
+    return valStr.slice(0, 12);
+  }
+  var rounded = parseFloat(num.toPrecision(9));
+  var out = String(rounded);
+  if (out.length > 12) out = num.toExponential(5);
+  return out;
+}
+
+function updateCalcScreen() {
+  document.getElementById("calc-display").value = formatCalcDisplay(calcCurrent);
+}
+
+function calcClear() {
+  calcCurrent = "0"; calcPrev = null; calcOperator = null; calcJustEvaluated = false; calcWaitingForOperand = false;
+  updateCalcScreen();
+}
+
+function calcBack() {
+  if (calcJustEvaluated || calcWaitingForOperand || calcCurrent === "Error") { calcClear(); return; }
+  calcCurrent = calcCurrent.length > 1 ? calcCurrent.slice(0, -1) : "0";
+  if (calcCurrent === "-") calcCurrent = "0";
+  updateCalcScreen();
+}
+
+function calcDigit(d) {
+  if (calcCurrent === "Error" || calcJustEvaluated || calcWaitingForOperand) {
+    calcCurrent = d; calcJustEvaluated = false; calcWaitingForOperand = false;
+  } else {
+    if (calcCurrent.replace(".", "").length >= 11) return;
+    calcCurrent = (calcCurrent === "0") ? d : calcCurrent + d;
+  }
+  updateCalcScreen();
+}
+
+function calcDecimal() {
+  if (calcCurrent === "Error" || calcJustEvaluated || calcWaitingForOperand) {
+    calcCurrent = "0."; calcJustEvaluated = false; calcWaitingForOperand = false;
+  } else if (calcCurrent.indexOf(".") === -1) {
+    calcCurrent += ".";
+  }
+  updateCalcScreen();
+}
+
+function computeSequential(a, b, op) {
+  if (op === "+") return a + b;
+  if (op === "-") return a - b;
+  if (op === "*") return a * b;
+  if (op === "/") return b === 0 ? "Error" : a / b;
+  return b;
+}
+
+function calcOp(op) {
+  if (calcCurrent === "Error") { calcClear(); return; }
+  var inputVal = parseFloat(calcCurrent);
+  if (calcPrev === null) {
+    calcPrev = inputVal;
+  } else if (!calcWaitingForOperand) {
+    var res = computeSequential(calcPrev, inputVal, calcOperator);
+    if (res === "Error") { calcCurrent = "Error"; updateCalcScreen(); return; }
+    calcPrev = res; calcCurrent = String(res);
+  }
+  calcOperator = op; calcWaitingForOperand = true; calcJustEvaluated = false;
+  updateCalcScreen();
+}
+
+function calcPercent() {
+  if (calcCurrent === "Error") return;
+  calcCurrent = String(parseFloat(calcCurrent) / 100);
+  calcJustEvaluated = true;
+  updateCalcScreen();
+}
+
+function calcEquals() {
+  if (calcOperator === null || calcPrev === null || calcCurrent === "Error") return;
+  var inputVal = parseFloat(calcCurrent);
+  var res = computeSequential(calcPrev, inputVal, calcOperator);
+  calcCurrent = (res === "Error") ? "Error" : String(res);
+  calcPrev = null; calcOperator = null; calcJustEvaluated = true; calcWaitingForOperand = false;
+  updateCalcScreen();
+}
+</script>
+</body>
+</html>
